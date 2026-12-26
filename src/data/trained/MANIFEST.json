@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-26T12:12:47.949126+00:00",
+  "seed": 42,
+  "runtime": {
+    "python": "3.11.9",
+    "torch": "2.1.2",
+    "numpy": "1.26.3"
+  },
+  "totalBytes": 166106,
+  "totalKB": 162.21,
+  "allPassed": true,
+  "files": [
+    {
+      "file": "ch1_vit_relation.json",
+      "sizeBytes": 26674,
+      "sizeKB": 26.05,
+      "rawMaxAbsDiff": 3.814697265625e-06,
+      "jsonMaxAbsDiff": 8.622367282740129e-05,
+      "metrics": {
+        "cnnParams": 512,
+        "vitParams": 1194,
+        "cnnTestAcc": 0.4749999940395355,
+        "vitTestAcc": 1.0
+      }
+    },
+    {
+      "file": "ch2_clip_siglip.json",
+      "sizeBytes": 23295,
+      "sizeKB": 22.75,
+      "rawMaxAbsDiff": 0.0,
+      "jsonMaxAbsDiff": 1.5827318094963072e-05,
+      "metrics": {
+        "clipFinalTop1": 1.0,
+        "siglipFinalTop1": 1.0,
+        "clipTrainTop1": 1.0,
+        "siglipTrainTop1": 1.0,
+        "clipZeroShotTop1": 1.0,
+        "siglipZeroShotTop1": 1.0,
+        "clipFinalLoss": 0.005621328018605709,
+        "siglipFinalLoss": 0.017605643719434738,
+        "paramCount": 110
+      }
+    },
+    {
+      "file": "ch3_tiny_vlm.json",
+      "sizeBytes": 22624,
+      "sizeKB": 22.09,
+      "rawMaxAbsDiff": 1.1414843470447522e-06,
+      "jsonMaxAbsDiff": 0.0003153898814129974,
+      "metrics": {
+        "clsParams": 476,
+        "vlmParams": 1352,
+        "clsTestAcc": 0.3958333432674408,
+        "vlmTestAcc": 1.0,
+        "leftAttnFocus": 0.9999382126255352,
+        "rightAttnFocus": 0.9450758137368226
+      }
+    },
+    {
+      "file": "ch4_diffusion_vae.json",
+      "sizeBytes": 43401,
+      "sizeKB": 42.38,
+      "rawMaxAbsDiff": 1.7578372513149532e-07,
+      "jsonMaxAbsDiff": 2.0589669255000054e-05,
+      "metrics": {
+        "mseMeanNorm": 0.020680725574493408,
+        "denoiserParams": 1150,
+        "aeParams": 2342,
+        "aeReconMse": 0.010416679084300995,
+        "catDecoderParams": 1136,
+        "catDecoderMse": 0.003970841566721599
+      }
+    },
+    {
+      "file": "ch5_dit_flow.json",
+      "sizeBytes": 20517,
+      "sizeKB": 20.04,
+      "rawMaxAbsDiff": 1.0487543419812617e-07,
+      "jsonMaxAbsDiff": 7.989264664762241e-06,
+      "metrics": {
+        "paramsEach": 1066,
+        "ddpmErr2": 0.8134495385032994,
+        "flowErr2": 0.10470033377424308,
+        "ddpmErr4": 0.22525881024894573,
+        "flowErr4": 0.0863905618020136
+      }
+    },
+    {
+      "file": "ch6_unified.json",
+      "sizeBytes": 29595,
+      "sizeKB": 28.9,
+      "rawMaxAbsDiff": 1.0339783612423048e-05,
+      "jsonMaxAbsDiff": 0.0003320495101526433,
+      "metrics": {
+        "unifiedParams": 2930,
+        "understandAcc": 1.0,
+        "generateAcc": 1.0
+      }
+    }
+  ]
+}
