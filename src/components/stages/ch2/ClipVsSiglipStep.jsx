@@ -322,7 +322,33 @@ export default function ClipVsSiglipStep() {
               </>
             }
           >
-            <FormulaDetailFold tag="Sigmoid 定义 & 并行优势" title="σ(z) 怎么把分数压进 (0, 1)？为何省下巨量通信？" tone="#63d48c">
+            <FormulaDetailFold tag="逐符号字典 & 并行优势" title="σ(z)、y_ij、S_ij、s、b 各代表什么？为何省下巨量通信？" tone="#63d48c">
+              <div className="formula-subgrid">
+                <div className="formula-subcard">
+                  <div className="formula-subcard-title" style={{ color: '#63d48c' }}>
+                    <MathTex tex={String.raw`y_{ij} \in \{+1, -1\}`} />（配对标签）
+                  </div>
+                  第 <MathTex tex="i" /> 张图配第 <MathTex tex="j" /> 句文本：对角线真匹配取 <MathTex tex="+1" />，其余错配格取 <MathTex tex="-1" />。
+                </div>
+                <div className="formula-subcard">
+                  <div className="formula-subcard-title" style={{ color: '#eab354' }}>
+                    <MathTex tex={String.raw`S_{ij} = s\cos\theta_{ij}`} />（缩放相似度）
+                  </div>
+                  先算单位向量余弦 <MathTex tex={String.raw`\cos\theta_{ij}`} />，再乘可学习温度倍率 <MathTex tex="s = e^t" /> 拉开分差。
+                </div>
+                <div className="formula-subcard">
+                  <div className="formula-subcard-title" style={{ color: '#b497f8' }}>
+                    <MathTex tex="b" />（全局负偏置）
+                  </div>
+                  可学习平移项（通常初始化在 <MathTex tex="-10" /> 左右），负责把整条 Sigmoid 曲线右移，抑制大量负样本误报。
+                </div>
+                <div className="formula-subcard">
+                  <div className="formula-subcard-title" style={{ color: '#7ab3f8' }}>
+                    <MathTex tex={String.raw`\sigma(z)`} />（Sigmoid 压缩）
+                  </div>
+                  把任意实数 logit <MathTex tex="z" /> 光滑压进 <MathTex tex="(0,1)" /> 概率区间，无需像 Softmax 那样等整行其他格算完。
+                </div>
+              </div>
               <MathTex display tex={String.raw`\sigma(z) = \frac{1}{1 + e^{-z}} \in (0, 1)`} />
               <p>
                 因为不再需要整行 Softmax 分母，多张显卡不必同步整张 <MathTex tex="B\times B" /> 大表，只需接力轮转少量特征块（Chunked）即可完成计算，中小 Batch 也能稳定训出强视觉塔。
@@ -371,6 +397,51 @@ export default function ClipVsSiglipStep() {
           </FormulaStepCard>
         </div>
       </MathDeepDive>
+
+      <div className="panel-box" style={{ marginTop: 12 }}>
+        <div className="panel-label">
+          <span>CLIP（对称 InfoNCE）vs SigLIP（逐对 Sigmoid）原理对照表</span>
+          <span className="mono" style={{ color: 'var(--ok-color)' }}>双塔训练范式演进</span>
+        </div>
+        <div className="attn-matrix-scroll">
+          <table className="vlm-compare-table" style={{ fontSize: '0.8rem' }}>
+            <thead>
+              <tr>
+                <th>对比维度</th>
+                <th style={{ color: '#7ab3f8' }}>CLIP（对称 InfoNCE）</th>
+                <th style={{ color: '#63d48c' }}>SigLIP（逐对 Sigmoid）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>损失函数形式</td>
+                <td>行列双向全局 Softmax（1 对正 vs 整行/整列负竞争）</td>
+                <td>每个 <MathTex tex="(i,j)" /> 对独立做二元 Sigmoid 分类</td>
+              </tr>
+              <tr>
+                <td>Batch 规模依赖</td>
+                <td>强依赖超大 Batch（常见 32K）凑够高质量负样本</td>
+                <td>中小 Batch（如 4K～16K）也能保持稳健收敛</td>
+              </tr>
+              <tr>
+                <td>跨卡通信开销</td>
+                <td>需全局 <code>all-gather</code> 同步整张相似度矩阵分母</td>
+                <td>支持分块轮转（Chunked），显存与带宽开销更低</td>
+              </tr>
+              <tr>
+                <td>负样本平衡机制</td>
+                <td>仅靠温度系数 <MathTex tex="s = e^t" /> 控制尖锐度</td>
+                <td>除 <MathTex tex="s" /> 外引入可学习负偏置 <MathTex tex="b \approx -10" /> 右移曲线</td>
+              </tr>
+              <tr>
+                <td>代表模型</td>
+                <td>OpenAI CLIP-ViT-B/32 · OpenCLIP</td>
+                <td>Google SigLIP-SO400M · PaliGemma · Janus-Pro 视觉塔</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       <div className="vlm-note-grid">
         <div className="vlm-note-card">

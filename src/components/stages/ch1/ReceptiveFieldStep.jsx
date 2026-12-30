@@ -1,4 +1,7 @@
 import { useId, useState } from 'react';
+import MathDeepDive from '../../MathDeepDive.jsx';
+import MathTex from '../../MathTex.jsx';
+import { FormulaDetailFold, FormulaStepCard } from '../../FormulaFlow.jsx';
 
 const GRID = 8;
 
@@ -253,6 +256,92 @@ export default function ReceptiveFieldStep() {
       <div className="insight-note hot" style={{ marginTop: 10 }}>
         <strong>痛点浮现：</strong>如果想让画面左上角的色块和右下角的色块直接比较“是不是同色”，局部 3×3 卷积得像传话筒一样叠很多层才能勉强碰面。那有没有办法<strong>不逐格传话，直接让全图各区域一步直接对话？</strong>——这就是下一步把图片切成“单词块（Patch）”的起因。
       </div>
+
+      <MathDeepDive
+        title="展开感受野递推公式与 CNN vs ViT 原理对照"
+        badge="R_ℓ = 2ℓ + 1"
+        defaultOpen={false}
+      >
+        <div className="formula-flow">
+          <FormulaStepCard
+            step={1}
+            total={1}
+            title="标准 3×3 卷积（步长 s=1）的感受野递推"
+            tone="#eab354"
+            shapeTex={String.raw`R_0 = 1 \;\to\; R_\ell = 2\ell + 1`}
+            tex={String.raw`\begin{aligned}
+R_\ell &= R_{\ell-1} + (k - 1) \\
+       &= 1 + 2\ell \quad (k = 3,\ s = 1)
+\end{aligned}`}
+            summary="第 0 层是原图单颗像素（边长 1）；每叠加 1 层 3×3 卷积，上下左右各多看 1 圈像素，所以边长线性增长 +2。"
+            liveStrip={
+              <>
+                <span style={{ color: '#eab354', fontWeight: 600 }}>{`当前第 ${layer} 层代入：`}</span>
+                <MathTex tex={String.raw`R_{${layer}} = 1 + 2\times ${layer} = ${theoreticalSize}\times ${theoreticalSize}`} />
+              </>
+            }
+          >
+            <FormulaDetailFold tag="逐符号含义" title="公式里 R_ℓ、ℓ、k、s 分别代表什么？" tone="#eab354">
+              <div className="formula-subgrid">
+                <div className="formula-subcard">
+                  <div className="formula-subcard-title" style={{ color: '#eab354' }}>
+                    <MathTex tex={String.raw`R_\ell`} />（第 ℓ 层感受野边长）
+                  </div>
+                  第 <MathTex tex="\ell" /> 层输出特征图上 <strong>1 个格子</strong>，倒推回原图一共覆盖了 <MathTex tex={String.raw`R_\ell\times R_\ell`} /> 颗像素。
+                </div>
+                <div className="formula-subcard">
+                  <div className="formula-subcard-title" style={{ color: '#7ab3f8' }}>
+                    <MathTex tex="k,\ s" />（卷积核边长与步长）
+                  </div>
+                  本节用最常见的 <MathTex tex="k = 3" />（3×3 滑窗）与 <MathTex tex="s = 1" />（每次挪 1 格），因此增量 <MathTex tex={String.raw`(k - 1) = 2`} />；若加步长 <MathTex tex="s>1" /> 下采样，乘积跨度会更快。
+                </div>
+              </div>
+              <p>
+                若一张高清图宽 <MathTex tex="224" /> 像素，在不靠池化/下采样缩图的前提下，纯 <MathTex tex={String.raw`3\times 3\ (s=1)`} /> 卷积得叠 <MathTex tex={String.raw`(224-1)/2 \approx 112`} /> 层才能让首尾两个角落碰上面。
+              </p>
+            </FormulaDetailFold>
+          </FormulaStepCard>
+        </div>
+
+        <div className="attn-matrix-scroll" style={{ marginTop: 12 }}>
+          <table className="vlm-compare-table" style={{ fontSize: '0.8rem' }}>
+            <thead>
+              <tr>
+                <th>对比维度</th>
+                <th style={{ color: '#d4735e' }}>CNN 局部滑窗（Conv 3×3）</th>
+                <th style={{ color: '#7ab3f8' }}>ViT 全局切块（Patch + Attention）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>视野扩张方式</td>
+                <td>靠叠层接力，每层边长线性 +2（或配下采样）</td>
+                <td>第 1 层全双向两两互看，一步直达全图任意角落</td>
+              </tr>
+              <tr>
+                <td>长距离对话层数</td>
+                <td>需要很深的网络才能让对角物体间接碰面</td>
+                <td>仅 1 层注意力即可直接比较左上与右下</td>
+              </tr>
+              <tr>
+                <td>算力复杂度</td>
+                <td>随像素数 <MathTex tex="O(H\cdot W\cdot k^2)" /> 线性增长</td>
+                <td>随块数 <MathTex tex="O(N^2)" /> 平方增长（需切 Patch 控长度）</td>
+              </tr>
+              <tr>
+                <td>天然归纳偏置</td>
+                <td>强（自带局部相邻与平移等变“小抄”）</td>
+                <td>弱（空间关系全靠从海量数据里自己学）</td>
+              </tr>
+              <tr>
+                <td>适用数据门槛</td>
+                <td>小～中等数据起步又快又稳</td>
+                <td>千万～亿级数据下天花板更高、泛化更强</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </MathDeepDive>
     </div>
   );
 }

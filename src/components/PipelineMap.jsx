@@ -1,6 +1,17 @@
-import { useId, useMemo, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { CHAPTERS, KNOWLEDGE_EDGES, PIPELINE_NODES, SITE_META, VLM_GROUPS } from '../data/siteContent.js';
+import { createContext, useId, useMemo, useState } from 'react';
+import { ArrowRight, Map, Maximize2 } from 'lucide-react';
+import { CHAPTERS, KNOWLEDGE_EDGES, SITE_META, VLM_GROUPS } from '../data/siteContent.js';
+
+/**
+ * Shared live location context so the active chapter & step highlight both
+ * the desktop sticky sidebar MiniVlmPipelineMap and the centered zoom modal.
+ */
+export const PipelineLocationContext = createContext({
+  activeChId: 'ch1',
+  stepShort: '',
+  setStepInfo: () => {},
+  openMapModal: () => {},
+});
 
 // Fixed node geometry inside viewBox="0 0 960 364"
 const GRAPH_NODES = {
@@ -308,25 +319,161 @@ export function GlobalPipelineMap({ activeChId, onJumpChapter }) {
   );
 }
 
-export function ChapterPipelineLocator({ activeId, onJumpChapter }) {
-  const activeNode = PIPELINE_NODES.find((n) => n.id === activeId);
+const MINI_MAP_NODES = [
+  { id: 'ch1', x: 6, y: 26, w: 66, h: 30, label: '① ViT', sub: '切块', baseFill: '#121824', activeFill: '#1a2d47', baseStroke: '#284061', activeStroke: '#7ab3f8', activeText: '#7ab3f8' },
+  { id: 'ch2', x: 6, y: 66, w: 66, h: 30, label: '② CLIP', sub: '双塔', baseFill: '#121824', activeFill: '#1a2d47', baseStroke: '#284061', activeStroke: '#7ab3f8', activeText: '#7ab3f8' },
+  { id: 'ch3', x: 86, y: 46, w: 62, h: 32, label: '③ VLM', sub: '融合', baseFill: '#1c1710', activeFill: '#332712', baseStroke: '#52401f', activeStroke: '#eab354', activeText: '#eab354' },
+  { id: 'ch4', x: 162, y: 12, w: 68, h: 28, label: '④ 扩散', sub: 'VAE/CFG', baseFill: '#181422', activeFill: '#2a1f47', baseStroke: '#413263', activeStroke: '#b497f8', activeText: '#b497f8' },
+  { id: 'ch5', x: 162, y: 48, w: 68, h: 28, label: '⑤ DiT', sub: '直线流', baseFill: '#181422', activeFill: '#2a1f47', baseStroke: '#413263', activeStroke: '#b497f8', activeText: '#b497f8' },
+  { id: 'ch6', x: 162, y: 84, w: 68, h: 28, label: '⑥ 统一', sub: 'Any2Any', baseFill: '#101d17', activeFill: '#153827', baseStroke: '#23523a', activeStroke: '#52d1a0', activeText: '#52d1a0' },
+];
+
+/**
+ * Compact schematic mini-map engineered for the sticky desktop sidebar.
+ * Mirrors GlobalPipelineMap across all 6 chapters and opens the zoom modal on click.
+ */
+export function MiniVlmPipelineMap({ activeChId = 'ch1', stepShort = '', onOpenModal }) {
+  const activeMeta = CHAPTERS.find((c) => c.id === activeChId) || CHAPTERS[0];
+  const captionLabel = stepShort || activeMeta.short;
+
   return (
-    <div className="locator-bar">
-      {activeNode && (
-        <span className="locator-pillar-tag mono">{activeNode.partCode}</span>
-      )}
-      <span className="locator-label">定位</span>
-      {PIPELINE_NODES.map((node, idx) => (
-        <button
-          key={node.id}
-          type="button"
-          className={`locator-chip ${activeId === node.id ? 'active' : ''}`}
-          onClick={() => onJumpChapter?.(node.chId)}
-        >
-          <span>{idx + 1}.</span>
-          <span>{node.label}</span>
-        </button>
-      ))}
-    </div>
+    <button
+      type="button"
+      className="mini-map-card"
+      onClick={onOpenModal}
+      aria-label="展开多模态全景路线图"
+      title="点击放大查看完整多模态全景路线图"
+    >
+      <div className="mini-map-head">
+        <span className="mini-map-title">
+          <Map size={12} />
+          <span>全景定位</span>
+        </span>
+        <span className="mini-map-zoom mono">
+          <Maximize2 size={10} />
+          <span>放大</span>
+        </span>
+      </div>
+
+      <svg viewBox="0 0 236 122" className="mini-map-svg" aria-hidden="true">
+        {/* Subtle dashed top shortcut: ch1 -> ch5 (Patchify reuse) */}
+        <path
+          d="M 39 26 L 39 8 Q 39 5 43 5 L 154 5 Q 158 5 158 9 L 158 56 Q 158 59 162 59"
+          fill="none"
+          stroke={activeChId === 'ch1' || activeChId === 'ch5' ? 'rgba(212,115,94,0.68)' : '#2f2f36'}
+          strokeWidth={activeChId === 'ch1' || activeChId === 'ch5' ? '1.3' : '0.9'}
+          strokeDasharray="3 2"
+        />
+
+        {/* ch1 -> ch2 */}
+        <line
+          x1="39"
+          y1="56"
+          x2="39"
+          y2="66"
+          stroke={activeChId === 'ch1' || activeChId === 'ch2' ? '#7ab3f8' : '#3a3a42'}
+          strokeWidth="1.2"
+        />
+
+        {/* ch2 -> ch3 */}
+        <path
+          d="M 72 81 C 79 81 79 62 86 62"
+          fill="none"
+          stroke={activeChId === 'ch2' || activeChId === 'ch3' ? '#eab354' : '#3a3a42'}
+          strokeWidth="1.2"
+        />
+
+        {/* ch3 -> ch4 */}
+        <path
+          d="M 148 56 C 155 56 155 26 162 26"
+          fill="none"
+          stroke={activeChId === 'ch3' || activeChId === 'ch4' ? '#b497f8' : '#3a3a42'}
+          strokeWidth="1.2"
+        />
+
+        {/* ch4 -> ch5 */}
+        <line
+          x1="196"
+          y1="40"
+          x2="196"
+          y2="48"
+          stroke={activeChId === 'ch4' || activeChId === 'ch5' ? '#b497f8' : '#3a3a42'}
+          strokeWidth="1.2"
+        />
+
+        {/* ch3 -> ch6 */}
+        <path
+          d="M 148 68 C 155 68 155 98 162 98"
+          fill="none"
+          stroke={activeChId === 'ch3' || activeChId === 'ch6' ? '#52d1a0' : '#3a3a42'}
+          strokeWidth="1.2"
+        />
+
+        {/* ch5 -> ch6 */}
+        <line
+          x1="196"
+          y1="76"
+          x2="196"
+          y2="84"
+          stroke={activeChId === 'ch5' || activeChId === 'ch6' ? '#52d1a0' : '#3a3a42'}
+          strokeWidth="1.2"
+        />
+
+        {/* 6 Chapter Nodes */}
+        {MINI_MAP_NODES.map((n) => {
+          const active = activeChId === n.id;
+          return (
+            <g key={n.id}>
+              <rect
+                x={n.x}
+                y={n.y}
+                width={n.w}
+                height={n.h}
+                rx="4"
+                fill={active ? n.activeFill : n.baseFill}
+                stroke={active ? n.activeStroke : n.baseStroke}
+                strokeWidth={active ? 2 : 1}
+              />
+              <text
+                x={n.x + n.w / 2}
+                y={n.y + (n.h > 29 ? 13 : 12.5)}
+                textAnchor="middle"
+                fontSize="8.4"
+                fontWeight="700"
+                fill={active ? n.activeText : '#9c9a94'}
+              >
+                {n.label}
+              </text>
+              <text
+                x={n.x + n.w / 2}
+                y={n.y + (n.h > 29 ? 24 : 22.5)}
+                textAnchor="middle"
+                fontSize="7"
+                fontFamily="monospace"
+                fill={active ? '#f2efe9' : '#65635f'}
+              >
+                {n.sub}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Bottom lane micro labels */}
+        <text x="39" y="114" textAnchor="middle" fontSize="6.7" fontFamily="monospace" fill="#5b6f8a">
+          视觉编码
+        </text>
+        <text x="117" y="114" textAnchor="middle" fontSize="6.7" fontFamily="monospace" fill="#7a6642">
+          跨模态
+        </text>
+        <text x="196" y="120" textAnchor="middle" fontSize="6.4" fontFamily="monospace" fill="#5f5578">
+          生成与统一
+        </text>
+      </svg>
+
+      <div className="mini-map-caption">
+        <span className="mini-map-dot" aria-hidden="true" />
+        <span className="mini-map-caption-text">{`当前：${activeMeta.num} · ${captionLabel}`}</span>
+      </div>
+    </button>
   );
 }

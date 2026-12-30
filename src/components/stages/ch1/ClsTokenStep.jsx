@@ -342,7 +342,10 @@ export default function ClsTokenStep() {
             title="向全图 16 块打分并分配比例"
             tone="#eab354"
             shapeTex={String.raw`w \in \mathbb{R}^{16},\ \sum_{i=0}^{15} w_i = 1`}
-            tex={String.raw`s_i = \frac{q_{\text{cls}} \cdot z_i}{\sqrt{4}}, \qquad w_i = \frac{e^{s_i}}{\sum_{j=0}^{15} e^{s_j}}`}
+            tex={String.raw`\begin{aligned}
+s_i &= \frac{q_{\text{cls}} \cdot z_i}{\sqrt{4}} \\
+w_i &= \frac{e^{s_i}}{\sum_{j=0}^{15} e^{s_j}}
+\end{aligned}`}
             summary="这不是新魔法，就是直接蹭第 4 步的注意力打分：算出第 i 块与 [CLS] 的投缘度，再用 Softmax 压成总和严格为 100% 的关注比例。"
             liveStrip={
               <>
@@ -364,7 +367,10 @@ q_{\text{cls}} \cdot z_{P_{${top1.idx}}}
               />
               <MathTex
                 display
-                tex={String.raw`s_{${top1.idx}} = \frac{${top1Dot.toFixed(3)}}{\sqrt{4}} = ${scores[top1.idx].toFixed(3)} \;\Longrightarrow\; w_{${top1.idx}} = ${(top1.w * 100).toFixed(1)}\%`}
+                tex={String.raw`\begin{aligned}
+s_{${top1.idx}} &= \frac{${top1Dot.toFixed(3)}}{\sqrt{4}} = ${scores[top1.idx].toFixed(3)} \\
+\Longrightarrow\quad w_{${top1.idx}} &= ${(top1.w * 100).toFixed(1)}\%
+\end{aligned}`}
               />
             </FormulaDetailFold>
           </FormulaStepCard>
@@ -449,7 +455,33 @@ Z_1 &= \underbrace{\operatorname{Softmax}\!\left(\frac{Q K^\top}{\sqrt{d}}\right
 \end{aligned}`}
             summary="把第 2～5 步拼在一起，就是经典 ViT 论文的核心骨架：切块投影 → 拼上 [CLS] 与位置门牌 → 无掩码双向注意力 → 只取第 0 行进分类头。"
           >
-            <FormulaDetailFold tag="为什么只读第 0 行" title="那 16 行图像块丢掉不可惜吗？" tone="#7ab3f8">
+            <FormulaDetailFold tag="总式符号词典 & 为何只读第 0 行" title="逐符号认全拼装总式 + 那 16 行图像块丢掉不可惜吗？" tone="#7ab3f8">
+              <div className="formula-subgrid">
+                <div className="formula-subcard">
+                  <div className="formula-subcard-title" style={{ color: '#b497f8' }}>
+                    <MathTex tex={String.raw`x_{\text{cls}},\ Z_0`} />
+                  </div>
+                  可学习的空白记录员行向量，拼在 <MathTex tex="X W_E + b_E" /> 之前构成 <MathTex tex={String.raw`17\times 4`} /> 输入队列。
+                </div>
+                <div className="formula-subcard">
+                  <div className="formula-subcard-title" style={{ color: '#eab354' }}>
+                    <MathTex tex={String.raw`E_{\text{pos}}`} />
+                  </div>
+                  与 <MathTex tex="Z_0" /> 同形状的 2D 位置门牌矩阵（包含给 <code>[CLS]</code> 预留的第 0 行位置编码）。
+                </div>
+                <div className="formula-subcard">
+                  <div className="formula-subcard-title" style={{ color: '#52d1a0' }}>
+                    <MathTex tex={String.raw`Z_1[0]`} />
+                  </div>
+                  经双向注意力更新后的第 0 行输出（即汇总完 16 块关键情报的新 <code>[CLS]</code> 摘要向量）。
+                </div>
+                <div className="formula-subcard">
+                  <div className="formula-subcard-title" style={{ color: '#7ab3f8' }}>
+                    <MathTex tex={String.raw`W_{\text{head}},\ b_{\text{head}}`} />
+                  </div>
+                  末尾线性分类头的权重与偏置，把 1 行摘要向量映射为 <MathTex tex="K" /> 个类别得分 logits。
+                </div>
+              </div>
               <p>
                 一点也不可惜——在前面多层双向注意力里，第 0 行 <MathTex tex={String.raw`z'_{\text{cls}}`} /> 已经把 16 块里所有对分类有用的关键信息都加权抄进自己肚子了。分类头就像校长听汇报：<strong>只看班长递上来的那 1 张总结纸</strong>，乘上极小的矩阵 <MathTex tex={String.raw`W_{\text{head}}`} /> 就能输出类别分数。
               </p>
@@ -457,6 +489,49 @@ Z_1 &= \underbrace{\operatorname{Softmax}\!\left(\frac{Q K^\top}{\sqrt{d}}\right
           </FormulaStepCard>
         </div>
       </MathDeepDive>
+
+      <div className="panel-box" style={{ marginTop: 12 }}>
+        <div className="panel-label">
+          <span>三种全图汇聚方案原理对照（为什么整图分类能用，空间问答却要改？）</span>
+          <span className="mono" style={{ color: 'var(--w-color)' }}>预告：连接第 3 章</span>
+        </div>
+        <div className="attn-matrix-scroll">
+          <table className="vlm-compare-table" style={{ fontSize: '0.8rem' }}>
+            <thead>
+              <tr>
+                <th>汇聚方式</th>
+                <th>代表模型</th>
+                <th>额外参数</th>
+                <th>是否偏心某块</th>
+                <th>在 VLM 空间问答中的局限</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style={{ color: '#b497f8', fontWeight: 600, whiteSpace: 'nowrap' }}>[CLS] 汇总 Token</td>
+                <td>ViT-B/16 · OpenAI CLIP</td>
+                <td className="mono">1 × D</td>
+                <td>否（空白起步学提问）</td>
+                <td>把全图压成 1 行摘要，丢失“左猫右杯”精确坐标</td>
+              </tr>
+              <tr>
+                <td style={{ color: '#63d48c', fontWeight: 600, whiteSpace: 'nowrap' }}>全局平均池化 GAP</td>
+                <td>ResNet · ConvNeXt · ViT-GAP</td>
+                <td className="mono">0</td>
+                <td>否（全部 Patch 等权平均）</td>
+                <td>直接对调左右像素，均值一字不变（左右盲）</td>
+              </tr>
+              <tr>
+                <td style={{ color: '#eab354', fontWeight: 600, whiteSpace: 'nowrap' }}>注意力池化 MAP</td>
+                <td>SigLIP · CoCa · Q-Former</td>
+                <td className="mono">1 层 Cross-Attn</td>
+                <td>按相关性动态挑重点</td>
+                <td>比 GAP 灵活，但单向量仍难以精细定位多物体</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       <div className="vlm-note-grid">
         <div className="vlm-note-card">

@@ -310,6 +310,51 @@ export default function CfgLabStep({ condClass, setCondClass, cfgW, setCfgW }) {
         </div>
       </MathDeepDive>
 
+      <div className="panel-box" style={{ marginTop: 12 }}>
+        <div className="panel-label">
+          <span>CFG 引导强度 w 区间效果对照表</span>
+          <span className="mono" style={{ color: 'var(--v-color)' }}>ε̃ = ε_∅ + w(ε_c − ε_∅)</span>
+        </div>
+        <div className="attn-matrix-scroll">
+          <table className="vlm-compare-table" style={{ fontSize: '0.8rem' }}>
+            <thead>
+              <tr>
+                <th>引导强度 w</th>
+                <th>退化形式</th>
+                <th>图文对齐度</th>
+                <th>画面观感与典型风险</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="mono" style={{ color: 'var(--ink-muted)' }}>w = 0</td>
+                <td className="mono">ε̃ = ε_∅</td>
+                <td>几乎忽略文字</td>
+                <td>完全按无条件平均分布自由发挥</td>
+              </tr>
+              <tr>
+                <td className="mono" style={{ color: '#eab354' }}>w = 1.0</td>
+                <td className="mono">ε̃ = ε_c</td>
+                <td>基础条件对齐</td>
+                <td>多样性好，但对复杂提示词容易“走得犹豫”</td>
+              </tr>
+              <tr>
+                <td className="mono" style={{ color: '#52d1a0' }}>w = 3.0 ～ 7.5</td>
+                <td>适度外推</td>
+                <td>强（工业常用甜点）</td>
+                <td>构图清晰、主体明确且保留自然纹理</td>
+              </tr>
+              <tr>
+                <td className="mono" style={{ color: '#d4735e' }}>w ≥ 10</td>
+                <td>过度外推</td>
+                <td>刻板过强</td>
+                <td>冲出高密度数据圈，色彩过饱和、边缘畸变</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div className="vlm-note-grid">
         <div className="vlm-note-card">
           <div className="vlm-note-card-title">点一下 <code>w=1</code> 试试！</div>

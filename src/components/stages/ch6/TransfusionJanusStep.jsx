@@ -289,6 +289,64 @@ h_{\text{gen}} &= \operatorname{MLP}_{\text{gen}}\!\bigl(\operatorname{Embed}_{\
           </FormulaStepCard>
         </div>
       </MathDeepDive>
+
+      <div className="panel-box" style={{ marginTop: 12 }}>
+        <div className="panel-label">
+          <span>三条统一多模态路线原理对照表（Any-to-Any）</span>
+          <span className="mono" style={{ color: 'var(--ok-color)' }}>语义 vs 像素取舍</span>
+        </div>
+        <div className="attn-matrix-scroll">
+          <table className="vlm-compare-table" style={{ fontSize: '0.8rem' }}>
+            <thead>
+              <tr>
+                <th>统一路线</th>
+                <th>视觉表示</th>
+                <th>注意力掩码</th>
+                <th>训练损失</th>
+                <th>核心优势</th>
+                <th>工程取舍</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style={{ color: '#eab354', fontWeight: 600, whiteSpace: 'nowrap' }}>Chameleon（纯 VQ 自回归）</td>
+                <td>离散 VQ 编号</td>
+                <td>全序列统一因果掩码</td>
+                <td>统一交叉熵 CE</td>
+                <td>架构最简洁，一套词表管全部模态</td>
+                <td>VQ 量化易损细节，需 QK-Norm 稳训练</td>
+              </tr>
+              <tr>
+                <td style={{ color: '#7ab3f8', fontWeight: 600, whiteSpace: 'nowrap' }}>Transfusion（混合扩散）</td>
+                <td>连续 VAE 潜向量</td>
+                <td>文字因果 + 图内双向</td>
+                <td>文本 CE + 图像扩散/流损失</td>
+                <td>保留高清连续画质，无需强行量化</td>
+                <td>双目标权重与推理引擎调度更复杂</td>
+              </tr>
+              <tr>
+                <td style={{ color: '#52d1a0', fontWeight: 600, whiteSpace: 'nowrap' }}>Janus-Pro（双编码解耦）</td>
+                <td>理解 SigLIP / 生成 VQ-16K</td>
+                <td>共享 LLM 因果掩码</td>
+                <td>统一 CE（双入口按任务切换）</td>
+                <td>彻底消除理解与生成的编码器梯度冲突</td>
+                <td>需额外维护两套视觉前端适配器</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="vlm-note-grid">
+        <div className="vlm-note-card">
+          <div className="vlm-note-card-title">一句话看懂“理解”和“生成”为什么打架</div>
+          理解模型想学<strong>不变性</strong>（不管猫在阴影里还是逆光里，最好算出差不多的向量）；画图模型想学<strong>高保真细节</strong>（必须死死记住反光位置和每根胡须）。强塞进同一双眼睛时，反向梯度就会互相拉扯。
+        </div>
+        <div className="vlm-note-card">
+          <div className="vlm-note-card-title">工程上的务实趋势</div>
+          真正落地的统一多模态大多在“统一大脑”之外保留弹性设计：要么像 <strong>Janus-Pro</strong> 解耦视觉入口，要么像 <strong>Transfusion</strong> 让文本走自回归、图像走连续扩散流，取各自长处。
+        </div>
+      </div>
     </div>
   );
 }

@@ -233,6 +233,62 @@ H'_{\text{txt}} &= H_{\text{txt}} + \alpha_t \odot O_t W_{\text{txt}}^O
           </FormulaStepCard>
         </div>
       </MathDeepDive>
+
+      <div className="panel-box" style={{ marginTop: 12 }}>
+        <div className="panel-label">
+          <span>单向 Cross-Attention vs MM-DiT 双流联合注意力对照表</span>
+          <span className="mono" style={{ color: 'var(--ok-color)' }}>SD 3 / Flux 关键升级</span>
+        </div>
+        <div className="attn-matrix-scroll">
+          <table className="vlm-compare-table" style={{ fontSize: '0.8rem' }}>
+            <thead>
+              <tr>
+                <th>对比维度</th>
+                <th style={{ color: '#d4735e' }}>单向 Cross-Attention（SD 1.5）</th>
+                <th style={{ color: '#63d48c' }}>MM-DiT 双流联合（SD 3 / Flux）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>文本特征是否更新</td>
+                <td>否（文本编码全程冻结，只单向当 K/V）</td>
+                <td>是（每层与图像一起演化更新）</td>
+              </tr>
+              <tr>
+                <td>注意力矩阵左下角</td>
+                <td>封锁（文无法回头看画布进度）</td>
+                <td>打通（完整 (N_i+N_t)² 双向互看）</td>
+              </tr>
+              <tr>
+                <td>权重配置方式</td>
+                <td>独立 Cross-Attn 子层</td>
+                <td>分投影（独立 QKV/FFN）+ 合注意力（共享 Softmax）</td>
+              </tr>
+              <tr>
+                <td>复杂构图与写字能力</td>
+                <td>长句易漏词、海报英文易错拼/重字</td>
+                <td>显著改善多物体关系与准确英文排版</td>
+              </tr>
+              <tr>
+                <td>代表模型</td>
+                <td>SD 1.5 · SDXL · PixArt-α</td>
+                <td>Stable Diffusion 3 · Flux.1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="vlm-note-grid">
+        <div className="vlm-note-card">
+          <div className="vlm-note-card-title">“分投影 + 合注意力”到底高明在哪？</div>
+          图像特征和文字特征的统计分布差异很大，强行共用同一张 <code>W_QKV</code> 会互相打架；MM-DiT 让两支队伍各自用专属矩阵准备 <code>Q/K/V</code>，只在开会互看的 Softmax 阶段站进同一个大厅，既互通情报又不串台。
+        </div>
+        <div className="vlm-note-card">
+          <div className="vlm-note-card-title">从画照片迈向拍视频</div>
+          静态图已经可以用纯 Transformer 双流画得很准了；下一节只要把 2D 潜特征网格再沿时间轴 <code>T</code> 叠起来切成 3D 立方体，同一个 DiT 架构就直接演进到 Sora 级视频生成！
+        </div>
+      </div>
     </div>
   );
 }

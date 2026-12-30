@@ -238,6 +238,62 @@ p=2:\quad N &= 32^2 = 1{,}024 &\implies N^2 &= 1{,}048{,}576\ \ (100.00\%)
           </FormulaStepCard>
         </div>
       </MathDeepDive>
+
+      <div className="panel-box" style={{ marginTop: 12 }}>
+        <div className="panel-label">
+          <span>卷积 U-Net vs 纯 Transformer DiT 原理对照表</span>
+          <span className="mono" style={{ color: 'var(--q-color)' }}>骨干范式切换</span>
+        </div>
+        <div className="attn-matrix-scroll">
+          <table className="vlm-compare-table" style={{ fontSize: '0.8rem' }}>
+            <thead>
+              <tr>
+                <th>对比维度</th>
+                <th style={{ color: '#d4735e' }}>卷积 U-Net（SD 1.5 / SDXL）</th>
+                <th style={{ color: '#7ab3f8' }}>纯 Transformer DiT（SD3 / Flux / Sora）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>网络结构形态</td>
+                <td>先逐级缩小、再逐级放大的沙漏型 + 跳跃连线</td>
+                <td>28+ 层完全同构的等宽积木直接堆叠</td>
+              </tr>
+              <tr>
+                <td>多尺度感受野</td>
+                <td>靠下采样金字塔逐步扩大视野</td>
+                <td>切 Patch 后第 1 层即可全图双向互看</td>
+              </tr>
+              <tr>
+                <td>条件注入方式</td>
+                <td>ResBlock 加时间偏置 + Cross-Attention 读文字</td>
+                <td>adaLN-Zero 6 旋钮统一调音（或 MM-DiT 双流联合）</td>
+              </tr>
+              <tr>
+                <td>Scaling Law 规律</td>
+                <td>堆深堆宽易遇卷积结构瓶颈</td>
+                <td>与 LLM 高度一致：加宽加层，FID 指标单调下降</td>
+              </tr>
+              <tr>
+                <td>代表模型</td>
+                <td>Stable Diffusion 1.5 · SDXL</td>
+                <td>DiT-XL/2 · PixArt · SD3 · Flux · Sora</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="vlm-note-grid">
+        <div className="vlm-note-card">
+          <div className="vlm-note-card-title">为什么 DiT 敢扔掉 U-Net 的跳跃连线？</div>
+          U-Net 需要跳跃连线是因为下采样压缩时丢了高频空间细节；而 DiT 始终在同一个 <MathTex tex="N" /> 行序列宽度上原地更新，每一层都用残差直连 <code>+x</code> 保底，信息从不经过“缩到 8×8 再放大”的折损。
+        </div>
+        <div className="vlm-note-card">
+          <div className="vlm-note-card-title">下一步衔接：怎么把时间步 t 告诉全部 Token？</div>
+          切好 Patch 之后，每个方块只知道自己的潜空间数值，还不知道当前是“刚撒满雪花”还是“快画完收尾”。下一步请出 DiT 的核心调音电路 <strong>adaLN-Zero</strong>！
+        </div>
+      </div>
     </div>
   );
 }

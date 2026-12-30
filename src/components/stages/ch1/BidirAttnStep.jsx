@@ -222,7 +222,7 @@ export default function BidirAttnStep() {
               {`P${attnQuery} 这一行的 3 步真实算账（抽 4 个代表块展示，总分母含全部 16 块）：`}
             </div>
             <div className="attn-matrix-scroll">
-              <table className="vlm-compare-table" style={{ fontSize: '0.7rem' }}>
+              <table className="vlm-compare-table is-compact" style={{ fontSize: '0.7rem' }}>
                 <thead>
                   <tr>
                     <th>算到哪一步</th>
@@ -350,7 +350,10 @@ export default function BidirAttnStep() {
             title="两两匹配打分与方差缩放"
             tone="#eab354"
             shapeTex={String.raw`S \in \mathbb{R}^{16\times 16}`}
-            tex={String.raw`S_{ij} = \frac{q_i \cdot k_j}{\sqrt{d}} \qquad \Longleftrightarrow \qquad S = \frac{Q K^\top}{\sqrt{d}}`}
+            tex={String.raw`\begin{aligned}
+S_{ij} &= \frac{q_i \cdot k_j}{\sqrt{d}} \\
+S &= \frac{Q K^\top}{\sqrt{d}}
+\end{aligned}`}
             summary="用向量点积衡量第 i 块与第 j 块的投缘程度，再除以 √d 防止维度变大后分数失控，一次算出整张 16×16 = 256 格的原始打分表。"
             liveStrip={
               <>
@@ -383,7 +386,10 @@ q_{P_{${attnQuery}}} \cdot k_{P_{${topIdx}}}
               />
               <MathTex
                 display
-                tex={String.raw`S_{${attnQuery},${topIdx}} = \frac{${dotSum.toFixed(3)}}{\sqrt{4}} = \frac{${dotSum.toFixed(3)}}{2} = ${rawRes.rawLogits[topIdx].toFixed(4)}`}
+                tex={String.raw`\begin{aligned}
+S_{${attnQuery},${topIdx}} &= \frac{${dotSum.toFixed(3)}}{\sqrt{4}} \\
+&= \frac{${dotSum.toFixed(3)}}{2} = ${rawRes.rawLogits[topIdx].toFixed(4)}
+\end{aligned}`}
               />
               <p>
                 <strong>为什么要除以 <MathTex tex={String.raw`\sqrt{d}`} />？</strong>
@@ -452,7 +458,10 @@ M_{ij} &= \begin{cases} 0, & \text{允许看见} \\ -\infty, & \text{遮蔽禁�
             title="Softmax：逐行归一化成百分比配方"
             tone="#63d48c"
             shapeTex={String.raw`A \in \mathbb{R}^{16\times 16},\ \sum_{j=0}^{15} A_{ij}=1`}
-            tex={String.raw`A_{ij} = \operatorname{Softmax}(\tilde{S}_i)_j = \frac{e^{\tilde{S}_{ij}}}{\sum_{k=0}^{15} e^{\tilde{S}_{ik}}}`}
+            tex={String.raw`\begin{aligned}
+A_{ij} &= \operatorname{Softmax}(\tilde{S}_i)_j \\
+       &= \frac{e^{\tilde{S}_{ij}}}{\sum_{k=0}^{15} e^{\tilde{S}_{ik}}}
+\end{aligned}`}
             summary="对打分表的每一行单独做指数归一化：把负分转正、拉开领先差距、把 −∞ 彻底清零，算出每一块「该从 16 块里各舀多少比例」的注意力分配表。"
             liveStrip={
               <>
@@ -511,7 +520,10 @@ u_{${attnQuery},${topIdx}} &= e^{${rawRes.rawLogits[topIdx].toFixed(3)}} = ${exp
             title="加权抄写：合成融进全图上下文的新向量"
             tone="#7ab3f8"
             shapeTex={String.raw`Z' \in \mathbb{R}^{16\times 4}`}
-            tex={String.raw`z'_i = \sum_{j=0}^{15} A_{ij}\, v_j \qquad \Longleftrightarrow \qquad Z' = A V`}
+            tex={String.raw`\begin{aligned}
+z'_i &= \sum_{j=0}^{15} A_{ij}\, v_j \\
+Z' &= A V
+\end{aligned}`}
             summary="像用 16 种果汁按配方调一杯混合饮：拿第 i 行的 16 个百分比去乘 16 块的内容向量 vⱼ 再加总，得到融进全图上下文的新向量 z'ᵢ——而且整张矩阵维度依然保持 16×4！"
             liveStrip={
               <div className="stage-grid-2" style={{ gap: 10 }}>

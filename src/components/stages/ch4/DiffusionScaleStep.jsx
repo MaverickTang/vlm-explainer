@@ -332,7 +332,10 @@ N_{\mathrm{SD1.5}}
             <FormulaDetailFold tag="2D 玩具账本对照" title="对照展开本页 4,628 参玩具系统逐项验算" tone="#d4735e">
               <MathTex
                 display
-                tex={String.raw`N_{\mathrm{Tiny}} = \underbrace{2{,}342}_{\text{TinyAE}} + \underbrace{1{,}150}_{\text{TinyCondDenoiser}} + \underbrace{1{,}136}_{\text{CatDecoder2D}} = 4{,}628`}
+                tex={String.raw`\begin{aligned}
+N_{\mathrm{Tiny}} &= \underbrace{2{,}342}_{\text{TinyAE}} + \underbrace{1{,}150}_{\text{TinyCondDenoiser}} \\
+                  &\quad + \underbrace{1{,}136}_{\text{CatDecoder2D}} = 4{,}628
+\end{aligned}`}
               />
               <p>
                 其中 TinyAE 占 <MathTex tex="50.6\%" />、TinyCondDenoiser 占 <MathTex tex="24.8\%" />、CatDecoder2D 占 <MathTex tex="24.5\%" />；工业版则是把几乎全部参数预算都集中压在了“负责去噪推理的骨干网络”上。
@@ -353,7 +356,11 @@ N_{\mathrm{SD1.5}}
             title="文生图扩散家族规格速查表（U-Net → MM-DiT）"
             tone="#eab354"
             shapeTex={String.raw`4{,}628 \longrightarrow 12\text{B}`}
-            tex={String.raw`\text{MLP }(4{,}628) \;\longrightarrow\; \text{SD 1.5 }(1.07\text{B}) \;\longrightarrow\; \text{SDXL }(3.47\text{B}) \;\longrightarrow\; \text{SD 3 / Flux }(2\text{B}\!\sim\!12\text{B})`}
+            tex={String.raw`\begin{aligned}
+\text{MLP }(4{,}628) &\;\longrightarrow\; \text{SD 1.5 }(1.07\text{B}) \\
+&\;\longrightarrow\; \text{SDXL }(3.47\text{B}) \\
+&\;\longrightarrow\; \text{SD 3 / Flux }(2\text{B}\!\sim\!12\text{B})
+\end{aligned}`}
             summary="分辨率从 8×8 一路跃迁至 1024²+，潜空间通道从 4 扩容到 16，文本编码器也从单一 CLIP-L 进化为双塔（CLIP + T5-XXL）协同理解复杂长提示。"
             liveStrip={
               <div className="attn-matrix-scroll">

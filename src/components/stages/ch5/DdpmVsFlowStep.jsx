@@ -284,7 +284,10 @@ u_t &= \frac{\mathrm{d}x_t}{\mathrm{d}t} = x_1 - x_0 \\
             title="前向欧拉步进采样（NFE 步直达）"
             tone="#63d48c"
             shapeTex={String.raw`\Delta t = \frac{1}{\text{NFE}}`}
-            tex={String.raw`x_{t + \Delta t} = x_t + \Delta t \cdot v_\theta(x_t, t), \qquad \Delta t = \frac{1}{\text{NFE}}`}
+            tex={String.raw`\begin{aligned}
+x_{t + \Delta t} &= x_t + \Delta t \cdot v_\theta(x_t, t) \\
+\Delta t &= \frac{1}{\text{NFE}}
+\end{aligned}`}
             summary="从 t=0 的纯噪声出发，每步调用一次模型算出当前方向 v_θ，乘上步长 Δt = 1/NFE 向前挪动，重复 NFE 步后送进第 4 章解码器还原图像。"
             liveStrip={
               <>
@@ -315,6 +318,57 @@ x_1 &= \begin{bmatrix} ${flowZ0[0].toFixed(3)} & ${flowZ0[1].toFixed(3)} \end{bm
           </FormulaStepCard>
         </div>
       </MathDeepDive>
+
+      <div className="panel-box" style={{ marginTop: 12 }}>
+        <div className="panel-label">
+          <span>DDPM 曲线扩散 vs Flow Matching 直线流 原理对照表</span>
+          <span className="mono" style={{ color: 'var(--ok-color)' }}>同参 1,066 实测对比</span>
+        </div>
+        <div className="attn-matrix-scroll">
+          <table className="vlm-compare-table" style={{ fontSize: '0.8rem' }}>
+            <thead>
+              <tr>
+                <th>对比维度</th>
+                <th style={{ color: '#eab354' }}>DDPM 扩散路径</th>
+                <th style={{ color: '#63d48c' }}>Flow Matching（Rectified Flow）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>插值路径构造</td>
+                <td>三角/线性退火加噪曲线 <MathTex tex={String.raw`\sqrt{\bar\alpha_t}x_0 + \sqrt{1-\bar\alpha_t}\varepsilon`} /></td>
+                <td>线性直线插值 <MathTex tex={String.raw`(1-t)x_0 + t x_1`} /></td>
+              </tr>
+              <tr>
+                <td>网络预测目标</td>
+                <td>预测噪声 <MathTex tex="\varepsilon_\theta(x_t, t)" />（方向随 t 持续拐弯）</td>
+                <td>预测恒定速度 <MathTex tex={String.raw`v_\theta(x_t, t) \approx x_1 - x_0`} /></td>
+              </tr>
+              <tr>
+                <td>少步采样表现</td>
+                <td>NFE=2 时曲率误差大，粒子易散落圈外</td>
+                <td>直线一阶欧拉误差极小，2～8 步即可稳稳落圈</td>
+              </tr>
+              <tr>
+                <td>代表模型</td>
+                <td>DDPM · SD 1.5 · SDXL</td>
+                <td>SD 3 · Flux · Sora / Wan 系列</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="vlm-note-grid">
+        <div className="vlm-note-card">
+          <div className="vlm-note-card-title">符号速记：x₀、x₁、v_θ、NFE 分别指什么？</div>
+          <MathTex tex="x_0" /> 是起点纯噪声，<MathTex tex="x_1" /> 是终点清晰样本，<MathTex tex="x_t" /> 是时刻 <MathTex tex="t\in[0,1]" /> 的中间点；<MathTex tex="v_\theta" /> 是网络预测的前进速度向量，<code>NFE</code>（Number of Function Evaluations）就是推理时一共调用几次模型。
+        </div>
+        <div className="vlm-note-card">
+          <div className="vlm-note-card-title">为什么拉直路径能省下十倍步数？</div>
+          如果目标轨迹是一条 S 形山路，步子迈太大一脚就冲下悬崖；一旦拉成笔直的索道，哪怕每步跨出半张图的距离（<code>NFE = 2, Δt = 0.5</code>），前进方向也不会偏航。
+        </div>
+      </div>
     </div>
   );
 }

@@ -29,7 +29,10 @@ const MODEL_SPECS = {
         shape: '9 × 8',
         params: '392',
         tone: '#eab354',
-        formulaTex: String.raw`E = X_{\text{patch}} W_E + b_E \quad ([9\times 48]\times[48\times 8] \to [9\times 8])`,
+        formulaTex: String.raw`\begin{aligned}
+E &= X_{\text{patch}} W_E + b_E \\
+[9\times 48]\times[48\times 8] &\to [9\times 8]
+\end{aligned}`,
         paramMath: '48×8 + 8 = 392 参',
         calc: '12 ÷ 4 = 3 → 切成 3×3 = 9 块；每块 4×4×3 = 48 个数，用 Linear(48→8) 压成 8 维（48×8 + 8 = 392 参）。',
         bridge: '微步 ② 里橙框 P3（猫/狗）与青框 P5（鱼/骨头）各变成一行 8 个数字。',
@@ -71,7 +74,10 @@ Z_1 &= \operatorname{FFN}(\operatorname{LN}(H)) + H
         shape: '2 类',
         params: '18',
         tone: '#d4735e',
-        formulaTex: String.raw`\text{logits} = Z_1[0]\, W_{\text{head}} + b_{\text{head}} \quad ([1\times 8]\times[8\times 2])`,
+        formulaTex: String.raw`\begin{aligned}
+\text{logits} &= Z_1[0]\, W_{\text{head}} + b_{\text{head}} \\
+[1\times 8]\times[8\times 2] &\to [1\times 2]
+\end{aligned}`,
         paramMath: '8×2 + 2 = 18 参',
         calc: '只取第 0 行 [CLS] 向量（8 维），过 Linear(8→2) 吐出「端错 / 端对」两个分数（8×2 + 2 = 18 参）。',
         bridge: '微步 ⑤ 里得出 100%「端对了 ✓ / 端错了 ✗」的最后一道小开关。',
@@ -103,7 +109,10 @@ Z_1 &= \operatorname{FFN}(\operatorname{LN}(H)) + H
         shape: '196 × 768',
         params: '591K',
         tone: '#eab354',
-        formulaTex: String.raw`E = X_{\text{patch}} W_E + b_E \quad ([196\times 768]\times[768\times 768])`,
+        formulaTex: String.raw`\begin{aligned}
+E &= X_{\text{patch}} W_E + b_E \\
+[196\times 768]\times[768\times 768] &\to [196\times 768]
+\end{aligned}`,
         paramMath: '768×768 + 768 = 590,592 参 (≈ 591K)',
         calc: '224 ÷ 16 = 14 → 切成 14×14 = 196 块；每块 16×16×3 = 768 个数，压成 768 维（768×768 + 768 = 590,592 参）。',
         bridge: '工程里常写成 Conv2d(k=16, stride=16)——不是重叠滑窗 CNN，只是“不重叠切块 + 乘 W_E”一步算完的加速写法！',
@@ -145,7 +154,10 @@ z_\ell &= \operatorname{MLP}(\operatorname{LN}_2(z'_\ell)) + z'_\ell \quad (\ell
         shape: '1000 类',
         params: '771K',
         tone: '#d4735e',
-        formulaTex: String.raw`y = \operatorname{LN}(Z_{12}[0])\, W_{\text{head}} + b_{\text{head}} \quad (\to 1{,}000\text{ 类})`,
+        formulaTex: String.raw`\begin{aligned}
+y &= \operatorname{LN}(Z_{12}[0])\, W_{\text{head}} + b_{\text{head}} \\
+Z_{12}[0] \in \mathbb{R}^{768} &\to y \in \mathbb{R}^{1000}
+\end{aligned}`,
         paramMath: 'LN(768×2 = 1,536) + Head(768×1000 + 1000 = 769,000) = 770,536 参 (≈ 771K)',
         calc: '只取第 0 行 [CLS]（768 维），过最终 LayerNorm + Linear(768→1000)，共 770,536 参。',
         bridge: '与餐桌版判 2 类（对/错）一模一样，只是菜单扩成 1000 种日常物体。',
@@ -322,13 +334,13 @@ export default function VitAnatomyStep() {
               </defs>
 
               <path d="M46,54 C46,14 374,14 374,54" fill="none" stroke="rgba(180,151,248,0.72)" strokeWidth="1.4" strokeDasharray="4 3" markerEnd={`url(#${arrowId}-b)`} />
-              <text x="210" y="20" textAnchor="middle" fill="#b497f8" fontSize="9.4" fontFamily="monospace">残差直连 +z_{'{ℓ-1}'}（z&apos;_ℓ = MSA(LN₁)+z）</text>
+              <text x="210" y="20" textAnchor="middle" fill="#b497f8" fontSize="9.4" fontFamily="monospace">残差直连 +z(ℓ−1)（z′(ℓ) = MSA(LN₁)+z）</text>
 
               <path d="M392,54 C392,14 694,14 694,54" fill="none" stroke="rgba(82,209,160,0.72)" strokeWidth="1.4" strokeDasharray="4 3" markerEnd={`url(#${arrowId}-b)`} />
-              <text x="543" y="20" textAnchor="middle" fill="#52d1a0" fontSize="9.4" fontFamily="monospace">残差直连 +z&apos;_ℓ（z_ℓ = MLP(LN₂)+z&apos;_ℓ）</text>
+              <text x="543" y="20" textAnchor="middle" fill="#52d1a0" fontSize="9.4" fontFamily="monospace">残差直连 +z′(ℓ)（z(ℓ) = MLP(LN₂)+z′）</text>
 
               {[
-                { x: 10, w: 74, title: '输入 z_{ℓ-1}', sub: '197×768', c: '#7ab3f8' },
+                { x: 10, w: 74, title: '输入 z(ℓ−1)', sub: '197×768', c: '#7ab3f8' },
                 { x: 96, w: 72, title: 'Pre-LN', sub: 'LN₁ (1.5K)', c: '#a19f9a' },
                 { x: 180, w: 164, title: '① MSA 先开会交流', sub: '12头 d_h=64 · 2.36M', c: '#d4735e' },
                 { x: 356, w: 34, title: '+', sub: '叠笔记', c: '#b497f8' },
@@ -413,7 +425,10 @@ export default function VitAnatomyStep() {
               title="Eq.(1) 切块投影 + [CLS] + 位置编码"
               tone="#eab354"
               shapeTex={String.raw`z_0 \in \mathbb{R}^{(N+1)\times D}`}
-              tex={String.raw`z_0 = \bigl[x_{\text{cls}};\ x_p^1 W_E;\ \dots;\ x_p^N W_E\bigr] + E_{\text{pos}}`}
+              tex={String.raw`\begin{aligned}
+z_0 &= \bigl[x_{\text{cls}};\ x_p^1 W_E;\ \dots;\ x_p^N W_E\bigr] \\
+    &\quad + E_{\text{pos}}
+\end{aligned}`}
               summary="把 224×224 照片切成 N=196 块并投影到 D=768 维，队首拼上 [CLS]，再叠加 197×768 可学习位置编码。"
             >
               <FormulaDetailFold tag="工程实现" title="PatchEmbed 为什么在 PyTorch 里写成 Conv2d？" tone="#eab354">
@@ -443,12 +458,18 @@ z'_\ell &= \operatorname{MSA}\!\left(\operatorname{LN}_1(z_{\ell-1})\right) + z_
                 <div className="formula-subgrid">
                   <div className="formula-subcard">
                     <div className="formula-subcard-title" style={{ color: '#a19f9a' }}>Pre-LN（1,536 参/个）</div>
-                    <MathTex display tex={String.raw`y = \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \varepsilon}} + \beta`} />
-                    对每个 Token 的 768 维单独做零均值单位方差归一化，让 12 层深网无需繁琐热身也能训稳。
+                    <MathTex display tex={String.raw`\begin{aligned}
+y &= \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \varepsilon}} \\
+  &\quad + \beta
+\end{aligned}`} />
+                    对每个 Token 的 768 维单独求均值 <MathTex tex="\mu" /> 与方差 <MathTex tex="\sigma^2" />（<MathTex tex="\varepsilon" /> 防除零），再由可学习的缩放 <MathTex tex="\gamma" /> 与平移 <MathTex tex="\beta" /> 恢复表达力，让 12 层深网无需繁琐热身也能训稳。
                   </div>
                   <div className="formula-subcard">
                     <div className="formula-subcard-title" style={{ color: '#d4735e' }}>12 头 MSA（2.36M 参/层）</div>
-                    <MathTex display tex={String.raw`\text{head}_h = \operatorname{Softmax}\!\left(\frac{Q_h K_h^\top}{\sqrt{64}}\right) V_h`} />
+                    <MathTex display tex={String.raw`\begin{aligned}
+\text{head}_h &= \operatorname{Softmax}\!\left(\frac{Q_h K_h^\top}{\sqrt{64}}\right) \\
+              &\quad \times V_h
+\end{aligned}`} />
                     单层 <MathTex tex={String.raw`4\times(768^2 + 768) = 2{,}362{,}368`} /> 参，各头专盯边缘、颜色与远距离物体关系。
                   </div>
                 </div>
@@ -473,6 +494,9 @@ z_\ell &= \operatorname{MLP}\!\left(\operatorname{LN}_2(z'_\ell)\right) + z'_\el
             >
               <FormulaDetailFold tag="为什么比 MSA 还重" title="MLP 4.72M/层 vs 残差连接 0 参数怎么协同？" tone="#52d1a0">
                 <p>
+                  <strong>符号含义：</strong><MathTex tex={String.raw`W_1 \in \mathbb{R}^{768\times 3072},\ b_1 \in \mathbb{R}^{3072}`} /> 负责升维扩张；<code>GELU</code> 是比 ReLU 更平滑的非线性开关；<MathTex tex={String.raw`W_2 \in \mathbb{R}^{3072\times 768},\ b_2 \in \mathbb{R}^{768}`} /> 负责压回原宽度以便残差相加。
+                </p>
+                <p>
                   单层 MLP 参数：<MathTex tex={String.raw`2\times 768\times 3072 + 3072 + 768 = 4{,}722{,}432`} />，<strong>正好是注意力层（2.36M）的两倍</strong>。配合顶部 0 参数的残差直连（<MathTex tex={String.raw`\text{out} = \text{SubLayer}(\operatorname{LN}(z)) + z`} />），梯度能顺着 <code>+</code> 号直达底层，不会随 12 层叠深消失。
                 </p>
               </FormulaDetailFold>
@@ -488,7 +512,10 @@ z_\ell &= \operatorname{MLP}\!\left(\operatorname{LN}_2(z'_\ell)\right) + z'_\el
               title="Eq.(4) 分类输出与 86,567,656 精确总账"
               tone="#7ab3f8"
               shapeTex={String.raw`y \in \mathbb{R}^{1000}`}
-              tex={String.raw`y = \operatorname{LN}(z_L^0)\, W_{\text{head}} + b_{\text{head}}`}
+              tex={String.raw`\begin{aligned}
+y &= \operatorname{LN}(z_L^0)\, W_{\text{head}} \\
+  &\quad + b_{\text{head}}
+\end{aligned}`}
               summary="最终 LayerNorm（1,536 参）+ Linear(768→1000)（769,000 参）= 770,536 参；全模型精确总计 86,567,656 参（MLP+MSA 占 98.21%）。"
             >
               <FormulaDetailFold tag="精确参数账本 & 家族表" title="展开 ViT-B/16 (86,567,656) 逐项账本与 ViT-B/L/H 速查表" tone="#7ab3f8">

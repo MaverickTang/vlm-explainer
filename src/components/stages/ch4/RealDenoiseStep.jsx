@@ -356,6 +356,46 @@ x_{\mathrm{next}} &= ${sNxt.toFixed(3)}\cdot[${focusX0Hat[0].toFixed(3)},\; ${fo
         </div>
       </MathDeepDive>
 
+      <div className="panel-box" style={{ marginTop: 12 }}>
+        <div className="panel-label">
+          <span>DDPM vs DDIM 采样器原理对照表（同一套 ε_θ 权重）</span>
+          <span className="mono" style={{ color: 'var(--ok-color)' }}>免重训直接提速</span>
+        </div>
+        <div className="attn-matrix-scroll">
+          <table className="vlm-compare-table" style={{ fontSize: '0.8rem' }}>
+            <thead>
+              <tr>
+                <th>对比维度</th>
+                <th style={{ color: '#eab354' }}>DDPM 随机采样</th>
+                <th style={{ color: '#52d1a0' }}>DDIM 确定性采样（本页）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>更新公式特点</td>
+                <td>每步额外注入高斯随机噪声 <MathTex tex="\sigma_t z" /></td>
+                <td>设 <MathTex tex="\eta = 0" /> 去掉随机抖动，先估 <MathTex tex="\hat{x}_0" /> 再回推</td>
+              </tr>
+              <tr>
+                <td>常见采样步数</td>
+                <td className="mono">500 ～ 1,000 步</td>
+                <td className="mono">20 ～ 50 步（可跳步加速）</td>
+              </tr>
+              <tr>
+                <td>同一起点可复现性</td>
+                <td>每次结果随机微变（多样性高）</td>
+                <td>严格确定性映射（方便插值与编辑）</td>
+              </tr>
+              <tr>
+                <td>是否需要重新训练</td>
+                <td>基准训练目标</td>
+                <td><strong>不需要</strong>，直接复用同一个 <MathTex tex="\varepsilon_\theta" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div className="vlm-note-grid">
         <div className="vlm-note-card">
           <div className="vlm-note-card-title">为什么“猜雪花 ε”等价于“往清晰图走”？</div>

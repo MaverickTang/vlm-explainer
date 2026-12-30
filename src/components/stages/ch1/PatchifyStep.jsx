@@ -453,7 +453,10 @@ E &= X W_E + \mathbf{1}_{16} b_E \\
               </>
             }
           >
-            <FormulaDetailFold tag="参数量 & 等价 Conv2d" title="为什么 16 块共用同一张 W_E？它和 Conv2d 有什么关系？" tone="#63d48c">
+            <FormulaDetailFold tag="参数量 & 等价 Conv2d" title="为什么 16 块共用同一张 W_E？𝟏₁₆ 和 Conv2d 又是什么？" tone="#63d48c">
+              <p>
+                <strong><MathTex tex={String.raw`\mathbf{1}_{16}`} /> 是什么？</strong>它是一根竖着排了 16 个 <MathTex tex="1" /> 的列向量（形状 <MathTex tex={String.raw`16\times 1`} />），乘在行向量 <MathTex tex={String.raw`b_E\ [1\times 4]`} /> 前面，作用仅仅是把同一组偏置“复印 16 份”加到每一行上（代码里叫广播 Broadcast，<strong>不增加任何参数</strong>）。
+              </p>
               <p>
                 <strong>总参数只有 52 个：</strong><MathTex tex={String.raw`12\times 4\ (\text{权重}) + 4\ (\text{偏置 } b_E) = 52`} />。如果每块各配一张不同的表，参数会暴涨 16 倍，而且同一只橘猫挪到右边模型就不认识了。
               </p>

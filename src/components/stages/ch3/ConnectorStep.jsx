@@ -310,6 +310,49 @@ E_{\text{vis}} &= \operatorname{GELU}(H_{\text{cat}} W_1 + b_1)\, W_2 + b_2
         </div>
       </MathDeepDive>
 
+      <div className="panel-box" style={{ marginTop: 12 }}>
+        <div className="panel-label">
+          <span>三种 VLM 连接器（Connector）原理对照表</span>
+          <span className="mono" style={{ color: 'var(--v-color)' }}>N=256 · T=64 基准</span>
+        </div>
+        <div className="attn-matrix-scroll">
+          <table className="vlm-compare-table" style={{ fontSize: '0.8rem' }}>
+            <thead>
+              <tr>
+                <th>连接器方案</th>
+                <th>视觉 Token 数 M</th>
+                <th>Prefill 相对算力</th>
+                <th>空间 / OCR 细粒度保真</th>
+                <th>代表模型</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style={{ color: '#eab354', fontWeight: 600, whiteSpace: 'nowrap' }}>MLP Projector（逐块直译）</td>
+                <td className="mono">256（1× 无压缩）</td>
+                <td className="mono">100.0%</td>
+                <td>极高（每块独立进 LLM，但长图显存贵）</td>
+                <td>LLaVA-1.5 · LLaVA-NeXT</td>
+              </tr>
+              <tr>
+                <td style={{ color: '#52d1a0', fontWeight: 600, whiteSpace: 'nowrap' }}>2×2 Merger（四合一拼接）</td>
+                <td className="mono">64（4× 压缩）</td>
+                <td className="mono">16.0%</td>
+                <td>高（保留 2×2 相对顺序，兼顾 OCR 与速度）</td>
+                <td>Qwen2-VL · InternVL</td>
+              </tr>
+              <tr>
+                <td style={{ color: '#b497f8', fontWeight: 600, whiteSpace: 'nowrap' }}>Q-Former（交叉注意查询）</td>
+                <td className="mono">32（8× 压缩）</td>
+                <td className="mono">9.0%</td>
+                <td>中（通用描述稳，密集表格/小字易漏）</td>
+                <td>BLIP-2 · InstructBLIP</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div className="vlm-note-grid">
         <div className="vlm-note-card">
           <div className="vlm-note-card-title">为什么「通道拼接」能省 4 倍 Token 又尽量不丢字？</div>

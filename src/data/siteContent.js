@@ -10,16 +10,18 @@ export const SITE_META = {
   atlasUrl: 'https://mavericreate.top/ai/',
   dlUrl: 'https://mavericreate.top/dl-foundations/',
   llmUrl: 'https://mavericreate.top/llm-explainer/',
+  infraUrl: 'https://mavericreate.top/ai-infra/',
+  agentUrl: 'https://mavericreate.top/ai-agent/',
   blogUrl: 'https://www.mavericreate.top/Blogs',
   githubUrl: 'https://github.com/MaverickTang/vlm-explainer',
   footerLeft: 'Remus (Haotian) Tang · 多模态与视觉（VLM Explainer）零基础交互图解',
 };
 
 export const HERO_CONTENT = {
-  eyebrow: 'INTERACTIVE GUIDE · L2 MULTIMODAL & VISION',
+  eyebrow: 'INTERACTIVE GUIDE · L2 MULTIMODAL · 6 CHAPTERS · 37 STEPS',
   title: '多模态与视觉：从图像切块到生成与统一',
   subtitle:
-    '文字已经能被 Transformer 算得飞起，那图片和视频怎么进同一个大脑？我们全程拿着同一个 8×8 具象小图（「橘猫与蓝杯」），先拆掉 CNN 局部滑窗的视野墙，把图片切成 Patch Token 交给 ViT；再用 CLIP/SigLIP 把图像和文字拉进同一片单位圆空间；接着用 Projector + 混合掩码搭出能看图聊天的 VLM；最后反过来学画画——从 Latent Diffusion 的加噪去噪与 CFG，演进到 DiT、Flow Matching 直线流，直到理解与生成合一的 Any-to-Any 架构。',
+    '顺着 6 章交互图解，一次聚焦 1 章：从 ViT 切块、CLIP/SigLIP 对齐、VLM 融合，到潜空间扩散、DiT 流匹配与统一多模态。',
 };
 
 export const VLM_GROUPS = [
@@ -74,12 +76,32 @@ export const KNOWLEDGE_EDGES = [
   { id: 'e-6-vla', from: 'ch6', to: 'vla', label: '加动作 Token' },
 ];
 
+const PIPELINE_SHORT_LABELS = {
+  ch1: '① ViT 切块',
+  ch2: '② CLIP/SigLIP',
+  ch3: '③ VLM 融合',
+  ch4: '④ 潜空间扩散',
+  ch5: '⑤ DiT 流匹配',
+  ch6: '⑥ Any-to-Any',
+};
+
+const PIPELINE_TONES = {
+  ch1: 'q',
+  ch2: 'q',
+  ch3: 'v',
+  ch4: 'w',
+  ch5: 'w',
+  ch6: 'ok',
+};
+
 export const PIPELINE_NODES = VLM_GROUPS.flatMap((group) =>
   group.chapters.map((ch) => ({
     id: ch.chId,
     chId: ch.chId,
     partCode: group.shortCode,
     label: ch.label,
+    shortLabel: PIPELINE_SHORT_LABELS[ch.chId] || ch.label,
+    tone: PIPELINE_TONES[ch.chId] || group.tone,
   })),
 );
 

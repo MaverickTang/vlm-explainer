@@ -480,7 +480,10 @@ export default function VitRelationLabStep() {
               <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', lineHeight: 1.72 }}>
                 <MathTex
                   display
-                  tex={String.raw`\mathrm{RF}_1 = 3\times 3 \;\longrightarrow\; \mathrm{RF}_2 = 5\times 5 \quad (< 12\text{ 列跨度})`}
+                  tex={String.raw`\begin{aligned}
+\mathrm{RF}_1 &= 3\times 3 \;\longrightarrow\; \mathrm{RF}_2 = 5\times 5 \\
+5 &< 12\text{ 列跨度}
+\end{aligned}`}
                 />
                 <strong style={{ color: '#f2efe9' }}>先试着把 CNN 的 5×5 红框拖到左、中、右：</strong>
                 <div className="sub-toolbar" style={{ margin: '8px 0' }}>
@@ -509,7 +512,10 @@ export default function VitRelationLabStep() {
               <div>
                 <MathTex
                   display
-                  tex={String.raw`E = X_{\text{patch}} W_E + b_E \quad ([9\times 48]\times[48\times 8] \to [9\times 8])`}
+                  tex={String.raw`\begin{aligned}
+E &= X_{\text{patch}} W_E + b_E \\
+[9\times 48]\times[48\times 8] &\to [9\times 8]
+\end{aligned}`}
                 />
                 <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--q-color)', marginBottom: 6 }}>
                   看左边餐桌被 3×3 虚线切成了 9 块（每块 4×4 像素 = 48 个 RGB 数）：
@@ -552,7 +558,10 @@ export default function VitRelationLabStep() {
               <div>
                 <MathTex
                   display
-                  tex={String.raw`Z_0 = [x_{\text{cls}};\, E] + E_{\text{pos}} \quad ([10\times 8],\ 88\text{ 参})`}
+                  tex={String.raw`\begin{aligned}
+Z_0 &= [x_{\text{cls}};\, E] + E_{\text{pos}} \\
+Z_0 &\in \mathbb{R}^{10\times 8}\quad (88\text{ 参})
+\end{aligned}`}
                 />
                 <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--w-color)', marginBottom: 8 }}>
                   左图已把 9 块贴上 (行, 列) 坐标门牌，顶部请进 [CLS] 汇总员（9 → 10 行）：
@@ -752,7 +761,10 @@ Z_1 &= \operatorname{FFN}(\operatorname{LN}(H)) + H
             title="分类头输出与 1,194 参数总账"
             tone="#d4735e"
             shapeTex={String.raw`p \in \mathbb{R}^{2}`}
-            tex={String.raw`\text{logits} = Z_1[0]\, W_{\text{head}} + b_{\text{head}}, \qquad p = \operatorname{Softmax}(\text{logits})`}
+            tex={String.raw`\begin{aligned}
+\text{logits} &= Z_1[0]\, W_{\text{head}} + b_{\text{head}} \\
+p &= \operatorname{Softmax}(\text{logits})
+\end{aligned}`}
             summary="只取第 0 行 [CLS] 过 Linear(8→2)（18 参），4 种端菜组合全对（100%），而 CNN 停在 47.5%。"
           >
             <FormulaDetailFold tag="完整参数总账" title="查看玩具版 ↔ 真实 PyTorch TinyViT (1,194 参) 逐项对照表" tone="#d4735e">

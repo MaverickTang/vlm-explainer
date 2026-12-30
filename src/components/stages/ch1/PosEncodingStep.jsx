@@ -510,7 +510,21 @@ Z &= E + 0.55 \cdot E_{\mathrm{pos}} \in \mathbb{R}^{16\times 4}
               </>
             }
           >
-            <FormulaDetailFold tag="实时推导" title="为什么关掉位置编码时，对调位置余弦变化严格为 0.000？" tone="#eab354">
+            <FormulaDetailFold tag="符号含义 & 实时推导" title="a·b、‖a‖ 分别是什么？为什么关掉 PE 时变化严格为 0.000？" tone="#eab354">
+              <div className="formula-subgrid">
+                <div className="formula-subcard">
+                  <div className="formula-subcard-title" style={{ color: '#eab354' }}>
+                    <MathTex tex={String.raw`a \cdot b`} />（分子：向量点积）
+                  </div>
+                  把两个向量对应维度相乘再求和：<MathTex tex={String.raw`\sum_{d=1}^{4} a_d b_d`} />。同向越多总分越高，垂直接近 0。
+                </div>
+                <div className="formula-subcard">
+                  <div className="formula-subcard-title" style={{ color: '#7ab3f8' }}>
+                    <MathTex tex={String.raw`\|a\|,\ \|b\|`} />（分母：L2 模长）
+                  </div>
+                  向量自身长度 <MathTex tex={String.raw`\sqrt{\sum_d a_d^2}`} />。除掉长度后只剩下纯粹的方向夹角 <MathTex tex={String.raw`\cos\theta \in [-1,1]`} />。
+                </div>
+              </div>
               <p>
                 看公式：<MathTex tex={String.raw`\cos(a,b)`} /> 只跟向量本身那 4 个数值有关，跟“排在第几行”毫无关系。关掉 PE 时，对调只是换了排队顺序，
                 <MathTex tex={String.raw`e_{\text{猫耳}}`} /> 与 <MathTex tex={String.raw`e_{\text{蓝杯}}`} /> 一分没变，差值严格等于 <MathTex tex="0.000" />。

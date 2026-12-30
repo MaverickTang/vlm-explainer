@@ -237,7 +237,21 @@ R_{\text{M-RoPE}}(p_T, p_H, p_W) &= \operatorname{diag}\!\big(R(p_T),\, R(p_H),\
               </>
             }
           >
-            <FormulaDetailFold tag="反直觉 Q&A" title="为什么纯文本设 p_T = p_H = p_W = m 不会破坏预训练 LLM？" tone="#b497f8">
+            <FormulaDetailFold tag="逐符号含义 & 反直觉 Q&A" title="T/H/W 分别管什么？为什么纯文本设 p_T = p_H = p_W = m 不伤 LLM？" tone="#b497f8">
+              <div className="formula-subgrid">
+                <div className="formula-subcard">
+                  <div className="formula-subcard-title" style={{ color: '#eab354' }}>
+                    <MathTex tex="p_T,\ d_T" />（时间轴）
+                  </div>
+                  视频帧序号 <MathTex tex="t" /> 占用的旋转维度段；静态单图整张共享同一常数 <MathTex tex="t_0" />。
+                </div>
+                <div className="formula-subcard">
+                  <div className="formula-subcard-title" style={{ color: '#7ab3f8' }}>
+                    <MathTex tex="p_H,\ p_W" />（空间行列）
+                  </div>
+                  Patch 在原生网格中的真实行号 <MathTex tex="r" /> 与列号 <MathTex tex="c" />，让模型天生辨认上下左右。
+                </div>
+              </div>
               <p>
                 当三段坐标同时等于句子位置号 <MathTex tex="m" /> 时，<MathTex tex={String.raw`\operatorname{diag}(R(m), R(m), R(m))`} /> 里的每一对维度转过的角度都跟原版 1D RoPE <strong>严丝合缝一模一样</strong>。也就是说，纯文本对话能力实现零损耗继承，多模态只需要在此基础上顺滑启用 H、W 与 T 旋钮。
               </p>
@@ -245,6 +259,49 @@ R_{\text{M-RoPE}}(p_T, p_H, p_W) &= \operatorname{diag}\!\big(R(p_T),\, R(p_H),\
           </FormulaStepCard>
         </div>
       </MathDeepDive>
+
+      <div className="panel-box" style={{ marginTop: 12 }}>
+        <div className="panel-label">
+          <span>高分辨率输入方案原理对照表（1344×672 宽表基准）</span>
+          <span className="mono" style={{ color: 'var(--q-color)' }}>告别硬压扁</span>
+        </div>
+        <div className="attn-matrix-scroll">
+          <table className="vlm-compare-table" style={{ fontSize: '0.8rem' }}>
+            <thead>
+              <tr>
+                <th>分辨率方案</th>
+                <th>处理方式</th>
+                <th>视觉 Tokens</th>
+                <th>长宽比畸变</th>
+                <th>代表模型</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style={{ color: '#d4735e', fontWeight: 600, whiteSpace: 'nowrap' }}>固定 Resize 224²</td>
+                <td>强行缩放压扁成正方形网格</td>
+                <td className="mono">256</td>
+                <td>严重（宽表文字被挤糊）</td>
+                <td>早期 LLaVA-1.0</td>
+              </tr>
+              <tr>
+                <td style={{ color: '#eab354', fontWeight: 600, whiteSpace: 'nowrap' }}>AnyRes 动态切瓦片</td>
+                <td>切多张高分小瓦片 + 1 张全局缩略图</td>
+                <td className="mono">1,008（示例）</td>
+                <td>低（瓦片边缘仍有接缝）</td>
+                <td>LLaVA-NeXT · InternVL 1.5</td>
+              </tr>
+              <tr>
+                <td style={{ color: '#52d1a0', fontWeight: 600, whiteSpace: 'nowrap' }}>原生 NaViT + M-RoPE</td>
+                <td>按原生比例直接切 Patch + 3D 旋转编码</td>
+                <td className="mono">1,152（步长 28）</td>
+                <td>零（无接缝、图文视频统一）</td>
+                <td>Qwen2-VL · Qwen2.5-VL</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       <div className="vlm-note-grid">
         <div className="vlm-note-card">
